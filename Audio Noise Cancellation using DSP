@@ -1,0 +1,23 @@
+import numpy as np
+import sounddevice as sd
+import matplotlib.pyplot as plt
+
+fs, duration, mu, N = 16000, 10, 0.01, 32
+t = np.arange(0, duration, 1/fs)
+x = np.sin(2*np.pi*440*t) + 0.3*np.random.randn(len(t))  # noisy signal
+
+w, y, e = np.zeros(N), np.zeros(len(x)), np.zeros(len(x))
+for n in range(N, len(x)):
+    xv = x[n-N:n][::-1]
+    y[n] = np.dot(w, xv)
+    e[n] = x[n]-y[n]
+    w += 2*mu*e[n]*xv
+
+print("Playing noisy signal...")
+sd.play(x, fs); sd.wait()
+print("Playing filtered signal...")
+sd.play(e, fs); sd.wait()
+
+plt.plot(t[:1000], x[:1000], label='Noisy')
+plt.plot(t[:1000], e[:1000], label='Filtered')
+plt.legend(); plt.show()
